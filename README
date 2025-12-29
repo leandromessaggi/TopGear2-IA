@@ -121,3 +121,45 @@ QNet calcula Q-values → update ajusta pesos
 - Recompensa acumulada aumenta ao longo dos episódios.
 - Checkpoints permitem retomar treinamento.
 - Possibilidade de expandir para outros jogos no RetroArch.
+
+
+1. Entrar na pasta do projeto
+No PowerShell, vá até a pasta onde está o seu projeto:
+cd C:\Users\Nicholas\top_racer_rl
+
+
+
+2. Ativar o ambiente virtual
+Se você já criou o ambiente top_racer_env nessa máquina, basta ativar:
+.\top_racer_env\Scripts\Activate
+
+
+Se ainda não existe, você precisa criar um novo ambiente e instalar as dependências:
+python -m venv top_racer_env
+.\top_racer_env\Scripts\Activate
+pip install -r requirements.txt
+
+
+(o requirements.txt deve listar pacotes como torch, gymnasium, opencv-python, mss, pygetwindow, pynput etc.)
+
+3. Rodar o treino
+Com o ambiente ativo, execute:
+python train.py
+
+
+Isso inicia o processo de treinamento, salvando checkpoints a cada 10 episódios.
+
+4. Rodar o play (teste com modelo salvo)
+Depois de treinar (ou se já tiver um checkpoint pronto), rode:
+python play.py
+
+
+Isso carrega o modelo salvo (por padrão checkpoint_ep20.pth) e faz o agente jogar.
+
+🚀 Resumindo
+- Subir ambiente: .\top_racer_env\Scripts\Activate
+- Treinar: python train.py
+- Testar/jogar: python play.py
+
+
+
