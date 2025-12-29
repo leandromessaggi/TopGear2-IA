@@ -124,7 +124,7 @@ QNet calcula Q-values → update ajusta pesos
 
 
 1. Entrar na pasta do projeto
-No PowerShell, vá até a pasta onde está o seu projeto:
+No PowerShell como administrador, vá até a pasta onde está o seu projeto:
 cd C:\Users\Nicholas\top_racer_rl
 
 
