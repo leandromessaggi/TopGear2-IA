@@ -1,0 +1,123 @@
+Documentação Completa – Projeto Top Gear RL
+1. Visão Geral
+Este projeto implementa um Agente de Aprendizado por Reforço (DQN) capaz de jogar o clássico Top Gear dentro do emulador RetroArch.
+O sistema captura frames da tela, processa imagens, calcula recompensas baseadas em movimento e treina uma rede neural para aprender a dirigir de forma autônoma.
+
+2. Arquitetura do Sistema
+Componentes
+- Ambiente (TopGearEnv)
+Interface compatível com Gymnasium, responsável por capturar tela, processar frames e enviar ações ao jogo.
+- Agente (DQNAgent)
+Implementa o algoritmo Deep Q-Network, com replay buffer e política epsilon-greedy.
+- Rede Neural (QNet)
+Modelo convolucional que processa observações visuais e gera Q-values para cada ação.
+- Pipeline de Treinamento (train.py)
+Loop principal que conecta ambiente e agente, executa episódios e salva checkpoints.
+- Pré-processamento (preprocess_obs)
+Função utilitária que garante formato consistente das observações.
+
+3. Ambiente – TopGearEnv
+Funções principais
+- reset()
+- Ativa a janela do RetroArch.
+- Navega até iniciar corrida (pressiona teclas DOWN e START).
+- Captura o primeiro frame e inicializa a pilha de observações.
+- step(action)
+- Executa ação repetida action_repeat vezes.
+- Captura novo frame.
+- Calcula fluxo óptico para medir movimento.
+- Define recompensa proporcional ao movimento.
+- Penaliza se frear ou ficar parado.
+- Retorna observação, recompensa e estado de término.
+- Critério de término
+if movement < 0.05 and self.step_count > 3000:
+    print("Corrida terminou, reiniciando...")
+    obs, info = self.reset()
+    return obs, 0.0, True, False, info
+- → Reinicia quando o carro fica parado por muito tempo.
+- _press_key(key)
+Traduz strings do JSON para teclas do pynput.keyboard.Key.
+- _send_action(action)
+Mapeia ações discretas para teclas (LEFT, RIGHT, ACCEL, BRAKE, BOOST, START, NOOP).
+
+4. Agente – DQNAgent
+Estrutura
+- Redes neurais
+- policy: usada para escolher ações.
+- target: usada para calcular valores futuros estáveis.
+- Replay Buffer
+- Implementado com deque.
+- Armazena transições (s, a, r, s2, done).
+- Política epsilon-greedy
+- epsilon_start = 1.0 → explora bastante no início.
+- Decai até epsilon_end = 0.1.
+- Controla exploração vs. exploração.
+- Update
+- Amostra mini-batch do replay buffer.
+- Calcula Q-values atuais e futuros.
+- Minimiza MSE entre q e q_target.
+- Atualiza rede alvo a cada 1000 steps.
+
+5. Rede Neural – QNet
+Estrutura
+- Camadas convolucionais
+- Conv2D(4 → 32) → ReLU
+- Conv2D(32 → 64) → ReLU
+- Conv2D(64 → 64) → ReLU
+- Camadas fully connected
+- Flatten → Linear(4928 → 512) → ReLU
+- Linear(512 → num_actions)
+Entrada
+- (batch, C, H, W) → frames empilhados.
+Saída
+- Vetor de Q-values para cada ação.
+
+6. Pipeline de Treinamento – train.py
+Fluxo
+- Cria ambiente TopGearEnv.
+- Inicializa agente DQNAgent.
+- Loop de episódios:
+- reset() → captura estado inicial.
+- Executa ações escolhidas pelo agente.
+- Armazena transições no replay buffer.
+- Atualiza rede com agent.update().
+- Salva checkpoints a cada 10 episódios.
+Métricas exibidas
+- Recompensa acumulada.
+- Valor de epsilon.
+- Loss da rede.
+
+7. Pré-processamento – preprocess_obs
+Função
+- Converte observações em tensores PyTorch.
+- Garante formato (1, stack_n, H, W).
+- Evita problemas de dimensões diferentes no replay buffer.
+
+8. Tecnologias Utilizadas
+- Python
+- Gymnasium (interface RL)
+- MSS (captura de tela)
+- OpenCV (processamento de imagem e fluxo óptico)
+- PyTorch (rede neural e DQN)
+- pynput (controle de teclado)
+- RetroArch (emulador do jogo Top Gear)
+
+9. Fluxo de Dados
+RetroArch (jogo) → MSS captura tela → OpenCV processa frame → 
+TopGearEnv empilha frames → preprocess_obs → DQNAgent escolhe ação →
+pynput envia tecla → jogo reage → novo frame → replay buffer →
+QNet calcula Q-values → update ajusta pesos
+
+
+
+10. Desafios e Soluções
+- Controle de teclado → resolvido com pynput e mapeamento especial (Key.up, Key.down, etc.).
+- Dimensões inconsistentes → corrigido padronizando preprocess_obs e usando torch.cat no update.
+- Critério de término → definido com base em movimento mínimo e número de steps.
+- Saída da rede → ajustada para calcular automaticamente o tamanho da camada fully connected.
+
+11. Resultado Esperado
+- Agente aprende a dirigir no Top Gear.
+- Recompensa acumulada aumenta ao longo dos episódios.
+- Checkpoints permitem retomar treinamento.
+- Possibilidade de expandir para outros jogos no RetroArch.
