@@ -1,0 +1,6 @@
+gymnasium
+numpy
+opencv-python
+mss
+pyautogui
+torch
